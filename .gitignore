@@ -1,0 +1,29 @@
+# deps and build output
+node_modules
+dist
+dist-ssr
+*.local
+
+# secrets and local-only folders
+.env*
+!.env.example
+.secrets/
+_reference/
+artifacts/
+
+# local backend contract dump
+openapi.local.json
+
+# local hook tooling state
+.mimosa/
+
+# editor and os noise
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
