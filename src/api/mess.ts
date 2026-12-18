@@ -5,10 +5,15 @@ import type { CreateMessRequest, MessageResponse, Mess, MessResult, UpdateMessRe
 
 // M1 mess calls. Query key: ["mess"] (contract §4).
 
-export function useMess() {
+/**
+ * `enabled: false` skips the request when the user has no mess yet (the endpoint answers 404
+ * for them and the hub shows its "no mess" state instead).
+ */
+export function useMess(enabled = true) {
   return useQuery({
     queryKey: ["mess"],
     queryFn: async () => (await api.get<Mess>("/api/mess/my")).data,
+    enabled,
   });
 }
 
