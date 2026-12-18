@@ -170,7 +170,7 @@ export function StatementPreview() {
 
           {isManager ? (
             <div className="flex flex-col gap-2">
-              <Button type="button" disabled className="self-start">
+              <Button type="button" disabled className="self-start" aria-describedby="statement-disabled-note">
                 Generate statement
               </Button>
               <p id="statement-disabled-note" className="text-xs text-ink-muted">
