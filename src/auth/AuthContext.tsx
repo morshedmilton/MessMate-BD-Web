@@ -85,6 +85,22 @@ function toAuthUser(auth: AuthResponse): AuthUser {
   };
 }
 
+/** Display-only role read from the JWT payload; the server still checks the claim on every call. */
+function roleFromToken(token: string): string | null {
+  try {
+    const payload = token.split(".")[1];
+    if (!payload) return null;
+    const json = atob(payload.replace(/-/g, "+").replace(/_/g, "/"));
+    const claims = JSON.parse(json) as Record<string, unknown>;
+    const role =
+      claims.role ??
+      claims["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"];
+    return typeof role === "string" && role ? role : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [user, setUser] = useState<AuthUser | null>(() => {
@@ -101,10 +117,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const applySession = useCallback<AuthContextValue["applySession"]>((session) => {
     setToken(session.token);
+    // Joining another manager's mess flips a manager to Boarder in the new token only
+    // (InvitationService.AcceptByToken), so read the role claim back for the UI.
+    const role = roleFromToken(session.token);
     setUser((prev) => {
       if (!prev) return prev;
       const next: AuthUser = {
         ...prev,
+        ...(role ? { role } : {}),
         expiresAt: session.expiresAt,
         messId: session.messId,
         messName: session.messName,

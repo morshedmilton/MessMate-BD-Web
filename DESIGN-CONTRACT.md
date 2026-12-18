@@ -557,7 +557,7 @@ src/
   api/mess.ts               me/create/update/remove member
   api/invitations.ts        search/invite/link/notifications/preview/accept/reject
   api/meals.ts              meals + mealoff hooks (M2)
-  api/ledger.ts             bazar + deposits hooks (M3)
+  api/bazar.ts              bazar + deposits hooks (M3)
   api/billing.ts            the 7 M4 hooks + M4 types, gated by the flag
   hooks/usePrefersReducedMotion.ts, useMonthParam.ts, useDebouncedValue.ts
   lib/money.ts, lib/dates.ts
