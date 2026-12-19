@@ -12,6 +12,7 @@ import {
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { safeNextPath } from "./auth/next";
 import { AppShell } from "./components/AppShell";
+import { NoMessRecords } from "./components/NoMessRecords";
 import { PageFallback } from "./components/PageFallback";
 import { SkipLink } from "./components/SkipLink";
 import { ThemeToggle } from "./components/ThemeToggle";
@@ -67,7 +68,11 @@ function RequireAuth() {
   return <Outlet />;
 }
 
-/** Token present but the user has no mess (messId == null) → /hub. */
+/**
+ * Token present but the user has no mess (messId == null): the tab keeps its own page and shows
+ * the honest "No records found" state, instead of bouncing every tab back to the Mess Hub.
+ * Invitations stay on the Mess Hub and in the top notification bell.
+ */
 function RequireMess() {
   const { isAuthenticated, user } = useAuth();
   const location = useLocation();
@@ -75,7 +80,7 @@ function RequireMess() {
     const next = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/login?next=${next}`} replace />;
   }
-  if (user?.messId == null) return <Navigate to="/hub" replace />;
+  if (user?.messId == null) return <NoMessRecords />;
   return <Outlet />;
 }
 
