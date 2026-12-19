@@ -35,8 +35,8 @@ export function BillsLive() {
       ) : bills.length === 0 ? (
         <Sheet>
           <EmptyState
-            title={`No fixed bills added for ${monthLabel}.`}
-            body="The manager adds rent, gas, electricity and the rest for this month."
+            title="No bills recorded for this month yet"
+            body={`The manager adds rent, gas, electricity and the rest for ${monthLabel}.`}
           />
         </Sheet>
       ) : (

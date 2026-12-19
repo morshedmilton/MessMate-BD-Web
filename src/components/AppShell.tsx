@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   FileText,
   Home,
@@ -16,6 +16,7 @@ import {
 import { useMyInvitations } from "../api/invitations";
 import { useAuth } from "../auth/AuthContext";
 import { Logo } from "./Logo";
+import { NotificationsPanel } from "./NotificationsPanel";
 import { PageFallback } from "./PageFallback";
 import { SkipLink } from "./SkipLink";
 import { ThemeToggle } from "./ThemeToggle";
@@ -157,8 +158,10 @@ function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onCl
 export function AppShell() {
   const location = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notificationsOpen, setNotificationsOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const bellButtonRef = useRef<HTMLButtonElement>(null);
   const { data: invitations } = useMyInvitations();
 
   // Defensive: a misrouted /api response (e.g. an SPA fallback page) is not a list of invitations.
@@ -167,9 +170,10 @@ export function AppShell() {
     : 0;
   const contextLabel = PAGE_CONTEXT[location.pathname] ?? "";
 
-  // Close the drawer whenever the route changes.
+  // Close the drawer and the invitations panel whenever the route changes.
   useEffect(() => {
     setDrawerOpen(false);
+    setNotificationsOpen(false);
   }, [location.pathname]);
 
   // Focus trap for the mobile drawer.
@@ -246,10 +250,14 @@ export function AppShell() {
           </div>
 
           <div className="flex items-center gap-2">
-            <Link
-              to="/hub#invitations"
+            <button
+              ref={bellButtonRef}
+              type="button"
               className="btn btn-ghost btn-sm px-2"
               aria-label={pendingCount > 0 ? `Invitations, ${pendingCount} pending` : "Invitations"}
+              aria-expanded={notificationsOpen}
+              aria-controls={notificationsOpen ? "notifications-panel" : undefined}
+              onClick={() => setNotificationsOpen((open) => !open)}
             >
               <Inbox size={18} strokeWidth={1.5} aria-hidden="true" />
               {pendingCount > 0 ? (
@@ -257,9 +265,17 @@ export function AppShell() {
                   {pendingCount}
                 </span>
               ) : null}
-            </Link>
+            </button>
             <ThemeToggle />
           </div>
+
+          {notificationsOpen ? (
+            <NotificationsPanel
+              id="notifications-panel"
+              triggerRef={bellButtonRef}
+              onClose={() => setNotificationsOpen(false)}
+            />
+          ) : null}
         </header>
 
         <main

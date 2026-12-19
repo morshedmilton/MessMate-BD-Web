@@ -1,4 +1,7 @@
-import { Info } from "lucide-react";
+import { EmptyState } from "../../components/EmptyState";
+import { PageHeader } from "../../components/PageHeader";
+import { PageTabs } from "../../components/PageTabs";
+import { Sheet } from "../../components/Sheet";
 
 export const MONTH_END_TABS = [
   { to: "/bills", label: "Utility bills" },
@@ -6,25 +9,27 @@ export const MONTH_END_TABS = [
 ];
 
 /**
- * Shared M4 preview banner + sample caption (contract §6.7, §12).
- * Informational, not an error: no red, no warning icon, no request behind it.
+ * Pending-integration preview for the Month End pages (flag off, contract §12).
+ * Editorial empty state only: no sample rows, no amounts, no billing hooks, zero network calls.
  */
-export function M4PreviewBanner() {
+export function BillingPendingPreview({ title }: { title: string }) {
   return (
-    <div className="mb-4">
-      <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-surface-raised px-4 py-4 text-sm text-ink-2">
-        <Info size={16} strokeWidth={1.5} aria-hidden="true" className="shrink-0" />
-        <p className="min-w-48 flex-1">
-          Preview only. Billing is not connected yet, so nothing on this page is saved and no request
-          is sent.
-        </p>
-        <span className="rounded-keycap border border-line px-2 py-1 font-mono text-xs font-medium text-ink-2">
-          M4 · preview
-        </span>
-      </div>
-      <p className="mt-2 font-mono text-xs text-ink-muted">
-        Sample data · the four-member example from the MessMate guide.
-      </p>
+    <div>
+      <PageHeader
+        title={title}
+        actions={
+          <span className="rounded-keycap border border-line px-2 py-1 font-mono text-xs font-medium text-ink-2">
+            M4 · preview
+          </span>
+        }
+      />
+      <PageTabs label="Month end" items={MONTH_END_TABS} />
+      <Sheet>
+        <EmptyState
+          title="Billing API is pending"
+          body="Monthly Utility Bills & Automated Statement calculation will activate as soon as the Billing API (Member 4) is connected. No sample data is shown."
+        />
+      </Sheet>
     </div>
   );
 }

@@ -46,7 +46,7 @@ export function StatementLive() {
       ) : statements.length === 0 ? (
         <Sheet>
           <EmptyState
-            title={`No statement for ${monthLabel} yet.`}
+            title="No statements recorded for this month yet"
             body={
               isManager
                 ? "Generate it once the month is closed."
