@@ -109,6 +109,7 @@ export function InboxSheet() {
                       size="sm"
                       disabled={isAccepting || isRejecting}
                       aria-busy={isAccepting || undefined}
+                      aria-label={isAccepting ? undefined : `Accept invitation to ${invitation.messName}`}
                       onClick={() => onAccept(invitation)}
                     >
                       {isAccepting ? "Accepting…" : "Accept"}
@@ -118,6 +119,7 @@ export function InboxSheet() {
                       variant="ghost"
                       disabled={isAccepting || isRejecting}
                       aria-busy={isRejecting || undefined}
+                      aria-label={isRejecting ? undefined : `Reject invitation to ${invitation.messName}`}
                       onClick={() => onReject(invitation)}
                     >
                       {isRejecting ? "Rejecting…" : "Reject"}

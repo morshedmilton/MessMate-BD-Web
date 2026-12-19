@@ -108,7 +108,7 @@ All tokens live in `src/index.css` (per `DECISIONS.md:5`, Tailwind v4 has no JS 
 | `--positive` | `#166534` | Approved, "gets back", auto-credit | 6.50 / 6.90 (5.91 on raised) |
 | `--negative` | `#b91c1c` | Rejected, "pays", form errors | 5.89 / 6.26 (5.36 on raised) |
 | `--warning` | `#92400e` | Pending status text | 6.46 / 6.86 (5.87 on raised) |
-| `--chart-bar` | `#cfc7b8` | neutral bars | non-text |
+| `--chart-bar` | `#8a8175` | neutral bars | 3.49 / 3.71 (3:1 non-text, WCAG 1.4.11) |
 | `--shadow-sm` | `0 1px 2px rgba(31,27,22,0.05)` | small raised things | — |
 | `--shadow-float` | `0 8px 24px rgba(31,27,22,0.06)` | dialogs, drawers, toasts | — |
 
@@ -132,7 +132,7 @@ All tokens live in `src/index.css` (per `DECISIONS.md:5`, Tailwind v4 has no JS 
 | `--positive` | `#4cc38a` | Approved, "gets back", auto-credit | 8.32 / 7.79 (6.94 on raised) |
 | `--negative` | `#f26b6f` | Rejected, "pays", form errors | 6.24 / 5.84 (5.20 on raised) |
 | `--warning` | `#f0b35b` | Pending status text | 9.92 / 9.28 (8.28 on raised) |
-| `--chart-bar` | `#4b505a` | neutral bars | non-text |
+| `--chart-bar` | `#767d8a` | neutral bars | 4.45 / 4.16 (3:1 non-text, WCAG 1.4.11) |
 | `--shadow-sm`, `--shadow-float` | `none` | depth comes from surface steps + hairlines; raised/active rows get `inset 0 1px 0 rgba(236,233,226,0.06)` | — |
 
 **Color rules**

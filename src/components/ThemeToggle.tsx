@@ -26,7 +26,9 @@ export function ThemeToggle() {
           <label
             key={value}
             className={`relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-[8px] transition-colors duration-150 ease-soft has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent ${
-              active ? "bg-surface-raised text-ink" : "text-ink-muted hover:text-ink"
+              active
+                ? "bg-surface-raised text-ink ring-1 ring-line-strong ring-inset"
+                : "text-ink-muted hover:text-ink"
             }`}
           >
             <input

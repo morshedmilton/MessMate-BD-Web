@@ -140,7 +140,7 @@ export default function DepositsPage() {
                 </Button>
               </div>
             ) : messQuery.isPending ? (
-              <div aria-busy="true" aria-label="Loading" aria-hidden="true" className="flex flex-col gap-3">
+              <div aria-hidden="true" className="flex flex-col gap-3">
                 <div className="h-9 w-full rounded-control bg-surface-raised" />
                 <div className="h-9 w-full rounded-control bg-surface-raised" />
               </div>
@@ -236,6 +236,7 @@ export default function DepositsPage() {
                               disabled={busy}
                               aria-busy={busy}
                               title={`Adds to ${row.userName}'s total`}
+                              aria-label={`Approve deposit from ${row.userName}, ${formatTaka(row.amount)}`}
                             >
                               Approve
                             </Button>

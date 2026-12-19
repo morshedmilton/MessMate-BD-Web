@@ -210,7 +210,7 @@ function MessHome() {
 
   if (messQuery.isPending) {
     return (
-      <div aria-busy="true" aria-label="Loading your mess">
+      <div role="status" aria-busy="true" aria-label="Loading your mess">
         <div aria-hidden="true" className="flex flex-col gap-4">
           <div className="h-9 w-56 rounded-control bg-surface-raised" />
           <div className="h-4 w-72 max-w-full rounded-control bg-surface-raised" />
@@ -331,6 +331,7 @@ function MessHome() {
                             <Button
                               variant="danger"
                               size="sm"
+                              aria-label={`Remove ${member.fullName}`}
                               onClick={() => {
                                 removeMember.reset();
                                 setRemoving(member);

@@ -51,7 +51,7 @@ export function InlineAlert({ children }: { children: ReactNode }) {
 /** Static skeleton rows at final row height (36px): no shimmer, no pulse (contract §5). */
 export function SkeletonRows({ rows = 3, label = "Loading" }: { rows?: number; label?: string }) {
   return (
-    <div aria-busy="true" aria-label={label} className="flex flex-col gap-2">
+    <div role="status" aria-busy="true" aria-label={label} className="flex flex-col gap-2">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} aria-hidden="true" className="h-9 w-full rounded-control bg-surface-raised" />
       ))}

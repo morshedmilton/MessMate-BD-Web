@@ -13,7 +13,7 @@ import { ErrorPanel, InlineAlert } from "../mess/shared";
 
 function SlipSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading invitation" className="mt-4 flex flex-col gap-4">
+    <div role="status" aria-busy="true" aria-label="Loading invitation" className="mt-4 flex flex-col gap-4">
       <div aria-hidden="true" className="flex flex-col gap-4">
         <div className="h-4 w-28 rounded-control bg-surface-raised" />
         <div className="h-9 w-56 max-w-full rounded-control bg-surface-raised" />

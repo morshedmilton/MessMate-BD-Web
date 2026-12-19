@@ -246,6 +246,11 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
                             size="sm"
                             disabled={reviewing}
                             aria-busy={reviewing && reviewingStatus === "Approved" ? true : undefined}
+                            aria-label={
+                              reviewing
+                                ? undefined
+                                : `Approve meal-off request from ${request.userName}, ${formatDateRange(request.fromDate, request.toDate)}`
+                            }
                             onClick={() => onReview(request, "Approved")}
                           >
                             {reviewing && reviewingStatus === "Approved" ? "Approving…" : "Approve"}
@@ -255,6 +260,11 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
                             variant="ghost"
                             disabled={reviewing}
                             aria-busy={reviewing && reviewingStatus === "Rejected" ? true : undefined}
+                            aria-label={
+                              reviewing
+                                ? undefined
+                                : `Reject meal-off request from ${request.userName}, ${formatDateRange(request.fromDate, request.toDate)}`
+                            }
                             onClick={() => onReview(request, "Rejected")}
                           >
                             {reviewing && reviewingStatus === "Rejected" ? "Rejecting…" : "Reject"}

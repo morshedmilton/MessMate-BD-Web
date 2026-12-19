@@ -251,7 +251,13 @@ export default function BazarPage() {
                         <td data-label="Actions" className="text-right">
                           {pending ? (
                             <span className="inline-flex items-center gap-2">
-                              <Button size="sm" onClick={() => handleApprove(row)} disabled={busy} aria-busy={busy}>
+                              <Button
+                                size="sm"
+                                onClick={() => handleApprove(row)}
+                                disabled={busy}
+                                aria-busy={busy}
+                                aria-label={`Approve ${row.itemsDescription}, ${formatTaka(row.amount)}`}
+                              >
                                 Approve
                               </Button>
                               <Button
@@ -259,6 +265,7 @@ export default function BazarPage() {
                                 variant="ghost"
                                 onClick={() => handleReject(row)}
                                 disabled={busy}
+                                aria-label={`Reject ${row.itemsDescription}, ${formatTaka(row.amount)}`}
                               >
                                 Reject
                               </Button>

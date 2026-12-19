@@ -89,10 +89,15 @@ export default function AuthStudio() {
     });
   }, []);
 
-  // Entering a stage (including the first load): focus the h1 for screen readers, then fade and
-  // rise the heading + form (opacity [0,1], translateY [8,0], 180 ms). Skipped under reduced motion.
+  // On a stage change (not first load): focus the h1 for screen readers, then fade and rise the
+  // heading + form (180 ms). First load leaves focus at the top so the skip link is the first Tab
+  // stop (contract §9.1). Skipped under reduced motion.
+  const shownStageRef = useRef<SealStage | null>(null);
   useEffect(() => {
-    headingRef.current?.focus({ preventScroll: true });
+    if (shownStageRef.current !== null && shownStageRef.current !== stage) {
+      headingRef.current?.focus({ preventScroll: true });
+    }
+    shownStageRef.current = stage;
     const el = cardRef.current;
     exitAnimRef.current?.cancel();
     exitAnimRef.current = null;

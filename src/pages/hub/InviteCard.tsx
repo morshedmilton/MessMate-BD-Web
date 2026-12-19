@@ -249,6 +249,7 @@ export function InviteCard() {
                       size="sm"
                       disabled={invite.isPending}
                       aria-busy={isSending || undefined}
+                      aria-label={isSending ? undefined : `Invite @${user.username}`}
                       onClick={() => onInvite(user.username)}
                     >
                       {isSending ? "Sending…" : "Invite"}

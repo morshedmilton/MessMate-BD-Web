@@ -4,7 +4,7 @@ import { Button } from "../../components/Button";
 /** Static skeleton rows at final row height (no shimmer/pulse) for the live M4 paths. */
 export function LiveSkeleton({ rows = 4 }: { rows?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading" className="rounded-panel border border-line bg-surface p-6">
+    <div role="status" aria-busy="true" aria-label="Loading" className="rounded-panel border border-line bg-surface p-6">
       <div aria-hidden="true" className="flex flex-col gap-3">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="h-9 w-full rounded-control bg-surface-raised" />

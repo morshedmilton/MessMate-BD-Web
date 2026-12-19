@@ -148,7 +148,7 @@ export function AutoCreditTag({ animateIn = false }: { animateIn?: boolean }) {
 /** Static skeleton rows at final row height — no shimmer, no pulse (contract §5). */
 export function LedgerSkeleton({ rows = 5 }: { rows?: number }) {
   return (
-    <div aria-busy="true" aria-label="Loading" className="rounded-panel border border-line bg-surface p-5 shadow-card sm:p-6">
+    <div role="status" aria-busy="true" aria-label="Loading" className="rounded-panel border border-line bg-surface p-5 shadow-card sm:p-6">
       <div aria-hidden="true" className="flex flex-col gap-3">
         {Array.from({ length: rows }, (_, index) => (
           <div key={index} className="h-9 w-full rounded-control bg-surface-raised" />
