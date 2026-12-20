@@ -40,7 +40,7 @@ function BalanceBadge({ amount }: { amount: number }) {
   const kind = balanceStatusKind(amount);
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-keycap border px-2.5 py-0.5 font-mono text-xs font-medium whitespace-nowrap tabular-nums ${BADGE_CLASSES[kind]}`}
+      className={`inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-keycap border px-2.5 py-0.5 font-mono text-xs font-medium break-words tabular-nums ${BADGE_CLASSES[kind]}`}
     >
       <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-current" />
       {balanceStatusLabel(amount)}
@@ -100,7 +100,7 @@ export function StatementLive() {
   }
 
   return (
-    <div>
+    <div className="min-w-0">
       <PageHeader
         title="Monthly statement"
         meta="Generated from approved bazar, meals, deposits, and fixed bills."
@@ -189,11 +189,11 @@ export function StatementLive() {
                         </span>
                         <span
                           aria-hidden="true"
-                          className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs text-ink-muted"
+                          className="inline-flex max-w-full flex-wrap items-center gap-1.5 font-mono text-xs text-ink-muted"
                         >
-                          {transfer.fromName}
-                          <ArrowRight size={14} strokeWidth={1.5} />
-                          {transfer.toName}
+                          <span className="min-w-0 break-words">{transfer.fromName}</span>
+                          <ArrowRight size={14} strokeWidth={1.5} className="shrink-0" />
+                          <span className="min-w-0 break-words">{transfer.toName}</span>
                         </span>
                       </li>
                     );
@@ -259,7 +259,7 @@ export function StatementLive() {
 
           <div className="grid gap-6 lg:grid-cols-3">
             <Sheet title={`Statement — ${monthLabel}`} className="lg:col-span-2">
-              <div className="overflow-x-auto">
+              <div className="relative overflow-x-auto">
                 <table className="khata-table">
                   <thead>
                     <tr>
