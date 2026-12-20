@@ -109,10 +109,10 @@ function NoMessView() {
       {cachedMess ? (
         <div className="mb-6 max-w-[640px]">
           <Sheet className="border-l-4 border-l-accent bg-accent-soft">
-            <h2 className="font-display text-lg leading-6 font-medium text-ink">
+            <h2 className="font-display text-lg leading-6 font-medium break-words text-ink">
               Removed from {cachedMess.messName}
             </h2>
-            <p className="mt-2 text-sm leading-5 text-ink-2">
+            <p className="mt-2 text-sm leading-5 break-words text-ink-2">
               You have been removed from {cachedMess.messName}. Contact {cachedMess.managerName} to
               rejoin, or accept a new invitation / create a new mess.
             </p>
@@ -200,7 +200,7 @@ function EditMessDialog({ mess, onClose }: { mess: Mess; onClose: () => void }) 
           />
         </Field>
         <InlineAlert>{formError}</InlineAlert>
-        <div className="mt-2 flex justify-end gap-2">
+        <div className="mt-2 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
             Cancel
           </Button>
@@ -377,7 +377,7 @@ function MessHome() {
           </div>
         </Sheet>
 
-        <div className="flex flex-col gap-6">
+        <div className="flex min-w-0 flex-col gap-6">
           {isManager ? <InviteCard /> : null}
           <InboxSheet />
         </div>
@@ -395,7 +395,7 @@ function MessHome() {
             They will lose access to the ledger.
           </p>
           <InlineAlert>{removeMember.isError ? getErrorMessage(removeMember.error) : null}</InlineAlert>
-          <div className="flex justify-end gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
             <Button variant="secondary" onClick={() => setRemoving(null)}>
               Cancel
             </Button>

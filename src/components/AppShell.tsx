@@ -242,9 +242,9 @@ export function AppShell() {
         <SidebarContent />
       </aside>
 
-      <div className="flex min-h-dvh flex-col lg:pl-64">
+      <div className="flex min-h-dvh min-w-0 flex-col lg:pl-64">
         {/* Top bar: 56px */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-line bg-bg px-4 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 flex h-14 min-w-0 items-center justify-between gap-2 border-b border-line bg-bg px-4 sm:gap-4 sm:px-6 lg:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <button
               ref={menuButtonRef}
@@ -260,7 +260,7 @@ export function AppShell() {
             <span className="truncate text-sm font-medium text-ink">{contextLabel}</span>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <button
               ref={bellButtonRef}
               type="button"
@@ -294,7 +294,7 @@ export function AppShell() {
 
         <main
           id="content"
-          className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+          className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
           <Suspense fallback={<PageFallback />}>
             <Outlet />

@@ -330,7 +330,7 @@ export default function MealsPage() {
                                 key={member.userId}
                                 className="flex min-h-11 items-center justify-between gap-3 border-b border-line py-2 last:border-b-0"
                               >
-                                <span className="min-w-0 text-sm leading-5 text-ink">
+                                <span className="min-w-0 flex-1 break-words text-sm leading-5 text-ink">
                                   {member.fullName}
                                   {meal ? (
                                     <span className="text-ink-2">
@@ -373,7 +373,7 @@ export default function MealsPage() {
                           key={member.userId}
                           className="flex items-center justify-between gap-3 py-1 text-sm leading-5"
                         >
-                          <span className="text-ink-2">{member.fullName}</span>
+                          <span className="min-w-0 break-words text-ink-2">{member.fullName}</span>
                           <span className="font-mono tabular-nums text-ink">
                             {formatMeals(totals.get(member.userId) ?? 0)}
                           </span>

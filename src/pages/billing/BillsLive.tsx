@@ -297,7 +297,8 @@ export function BillsLive() {
       ) : (
         <div className="grid gap-6 lg:grid-cols-3">
           <Sheet title={`Fixed bills — ${monthLabel}`} className="lg:col-span-2">
-            <table className="khata-table">
+            <div className="overflow-x-auto">
+              <table className="khata-table">
               <thead>
                 <tr>
                   <th scope="col">Category</th>
@@ -318,7 +319,7 @@ export function BillsLive() {
                     <td data-label="Category" className="font-medium text-ink">
                       {categoryLabel(bill.category)}
                     </td>
-                    <td data-label="Note" className="font-mono text-xs text-ink-muted">
+                    <td data-label="Note" className="font-mono text-xs break-words text-ink-muted">
                       {bill.note || "—"}
                     </td>
                     <td data-label="Amount" className="text-right font-mono tabular-nums text-ink">
@@ -326,7 +327,7 @@ export function BillsLive() {
                     </td>
                     {isManager ? (
                       <td data-label="Actions" className="text-right">
-                        <span className="inline-flex items-center justify-end gap-2">
+                        <span className="inline-flex flex-wrap items-center justify-end gap-2">
                           <Button
                             size="sm"
                             variant="ghost"
@@ -351,13 +352,13 @@ export function BillsLive() {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={2} className="pb-0 text-right text-ink">
+                  <td colSpan={2} className="hidden pb-0 text-right text-ink sm:table-cell">
                     Total fixed bills
                   </td>
                   <td data-label="Total" className="pb-0 text-right font-mono tabular-nums text-ink">
                     {formatTaka(total)}
                   </td>
-                  {isManager ? <td aria-hidden="true" className="pb-0" /> : null}
+                  {isManager ? <td aria-hidden="true" className="hidden pb-0 sm:table-cell" /> : null}
                 </tr>
                 <tr aria-hidden="true">
                   <td colSpan={isManager ? 4 : 3} className="rule-cell">
@@ -365,7 +366,8 @@ export function BillsLive() {
                   </td>
                 </tr>
               </tfoot>
-            </table>
+              </table>
+            </div>
           </Sheet>
 
           <Sheet title="Split equally">

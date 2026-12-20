@@ -166,11 +166,11 @@ export function MealOffQueue({ roster }: { roster: { userId: number; fullName: s
                   className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <p className="text-[15px] leading-5 font-medium text-ink">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[15px] leading-5 font-medium break-words text-ink">
                         {request.userName}
                       </p>
-                      <p className="mt-1 font-mono text-xs leading-4 text-ink-muted">
+                      <p className="mt-1 font-mono text-xs leading-4 break-words text-ink-muted">
                         {formatDateRange(request.fromDate, request.toDate)} · {days}{" "}
                         {days === 1 ? "day" : "days"}
                       </p>
@@ -179,13 +179,13 @@ export function MealOffQueue({ roster }: { roster: { userId: number; fullName: s
                   </div>
 
                   {request.reason ? (
-                    <p className="text-sm leading-5 text-ink-2">{request.reason}</p>
+                    <p className="text-sm leading-5 break-words text-ink-2">{request.reason}</p>
                   ) : null}
 
                   <div className="flex flex-wrap items-center justify-between gap-3">
-                    <p className="font-mono text-xs leading-4 text-ink-muted">{reviewed ?? ""}</p>
+                    <p className="min-w-0 font-mono text-xs leading-4 break-words text-ink-muted">{reviewed ?? ""}</p>
                     {isManager && request.status === "Pending" ? (
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           size="sm"
                           disabled={reviewing}
@@ -269,7 +269,7 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
 
   return (
     <div className="grid gap-6 lg:grid-cols-3">
-      <div className="lg:col-span-1">
+      <div className="min-w-0 lg:col-span-1">
         <Sheet title="Request meal off">
           <p aria-live="polite" className="sr-only">
             {announcement}
@@ -323,7 +323,7 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
         </Sheet>
       </div>
 
-      <div className="lg:col-span-2">
+      <div className="min-w-0 lg:col-span-2">
         <MealOffQueue roster={roster} />
       </div>
     </div>

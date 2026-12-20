@@ -165,7 +165,8 @@ export default function DepositsPage() {
                 <span>{actionError}</span>
               </p>
             ) : null}
-            <table className="khata-table">
+            <div className="overflow-x-auto">
+              <table className="khata-table">
               <thead>
                 <tr>
                   <th scope="col">Date</th>
@@ -199,17 +200,17 @@ export default function DepositsPage() {
                       >
                         {formatDate(row.depositDate)}
                       </td>
-                      <td data-label="Member" className={`font-medium ${rejected ? "text-ink-muted" : "text-ink"}`}>
+                      <td data-label="Member" className={`font-medium break-words ${rejected ? "text-ink-muted" : "text-ink"}`}>
                         {row.userName}
                       </td>
-                      <td data-label="Note" className={rejected ? "text-ink-muted" : "text-ink-2"}>
+                      <td data-label="Note" className={`break-words ${rejected ? "text-ink-muted" : "text-ink-2"}`}>
                         {row.note || "—"}
                       </td>
                       <td data-label="Source">
                         {auto ? (
                           <Link
                             to={`/bazar?month=${month}`}
-                            className="inline-flex h-6 items-center gap-2 rounded-keycap border border-line px-2 font-mono text-xs font-medium text-ink-2 transition-colors duration-150 ease-soft hover:border-line-strong hover:text-ink"
+                            className="inline-flex min-h-6 max-w-full items-center gap-2 rounded-keycap border border-line px-2 py-0.5 font-mono text-xs font-medium break-words text-ink-2 transition-colors duration-150 ease-soft hover:border-line-strong hover:text-ink"
                           >
                             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-accent" />
                             Auto from bazar #{row.relatedBazarExpenseId ?? "—"}
@@ -251,7 +252,8 @@ export default function DepositsPage() {
                   );
                 })}
               </tbody>
-            </table>
+              </table>
+            </div>
           </Sheet>
         </div>
       )}

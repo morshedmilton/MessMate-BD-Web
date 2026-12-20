@@ -378,13 +378,22 @@
     .khata-table tbody td,
     .khata-table tfoot td {
       height: auto;
+      min-width: 0;
       border-bottom: 0;
       padding: 4px 0;
       display: flex;
+      flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 16px;
+      gap: 4px 16px;
       text-align: right;
+      overflow-wrap: anywhere;
+    }
+
+    .khata-table tbody td > *,
+    .khata-table tfoot td > * {
+      min-width: 0;
+      max-width: 100%;
     }
 
     .khata-table tbody td[data-label]::before,

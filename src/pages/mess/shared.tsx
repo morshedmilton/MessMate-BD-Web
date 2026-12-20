@@ -68,7 +68,7 @@ export function ErrorPanel({ message, onRetry }: { message: string; onRetry: () 
     >
       <p className="flex items-start gap-2 text-sm leading-5 text-negative">
         <AlertCircle size={16} strokeWidth={1.5} aria-hidden="true" className="mt-0.5 shrink-0" />
-        <span>{message}</span>
+        <span className="min-w-0 break-words">{message}</span>
       </p>
       <Button variant="secondary" size="sm" onClick={onRetry}>
         Try again
@@ -169,7 +169,7 @@ export function Dialog({ open, onClose, title, children }: DialogProps) {
         className="relative max-h-[calc(100dvh-32px)] w-full max-w-[480px] overflow-y-auto rounded-panel border border-line bg-surface p-6 shadow-pop"
       >
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="font-display text-xl leading-7 font-medium text-ink">
+          <h2 id={titleId} className="min-w-0 font-display text-xl leading-7 font-medium break-words text-ink">
             {title}
           </h2>
           <button

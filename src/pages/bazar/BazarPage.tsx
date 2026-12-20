@@ -189,7 +189,8 @@ export default function BazarPage() {
 
           <Sheet title={`All entries — ${monthLabel}`}>
             {rowError}
-            <table className="khata-table">
+            <div className="overflow-x-auto">
+              <table className="khata-table">
               <thead>
                 <tr>
                   <th scope="col">Date</th>
@@ -229,10 +230,10 @@ export default function BazarPage() {
                       >
                         {formatDate(row.expenseDate)}
                       </td>
-                      <td data-label="Items" className={`font-medium ${rejected ? "text-ink-muted" : "text-ink"}`}>
+                      <td data-label="Items" className={`font-medium break-words ${rejected ? "text-ink-muted" : "text-ink"}`}>
                         {row.itemsDescription}
                       </td>
-                      <td data-label="Buyer" className={rejected ? "text-ink-muted" : "text-ink-2"}>
+                      <td data-label="Buyer" className={`break-words ${rejected ? "text-ink-muted" : "text-ink-2"}`}>
                         {row.buyerName}
                       </td>
                       <td data-label="Paid from">
@@ -259,7 +260,7 @@ export default function BazarPage() {
                       {isManager ? (
                         <td data-label="Actions" className="text-right">
                           {canModerate ? (
-                            <span className="inline-flex items-center gap-2">
+                            <span className="inline-flex flex-wrap items-center justify-end gap-2">
                               <Button
                                 size="sm"
                                 onClick={() => handleApprove(row)}
@@ -292,7 +293,8 @@ export default function BazarPage() {
                   );
                 })}
               </tbody>
-            </table>
+              </table>
+            </div>
           </Sheet>
         </div>
       )}

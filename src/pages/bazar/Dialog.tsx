@@ -54,7 +54,7 @@ export function Dialog({ title, onClose, children }: DialogProps) {
     >
       <div ref={panelRef} className="p-5 sm:p-6">
         <div className="mb-4 flex items-start justify-between gap-4">
-          <h2 id={titleId} className="font-display text-xl leading-7 font-medium text-ink">
+          <h2 id={titleId} className="min-w-0 font-display text-xl leading-7 font-medium break-words text-ink">
             {title}
           </h2>
           <button

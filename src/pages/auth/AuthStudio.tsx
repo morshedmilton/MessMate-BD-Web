@@ -140,7 +140,7 @@ export default function AuthStudio() {
 
   return (
     <StageExitContext.Provider value={exitThen}>
-      <div className="relative min-h-dvh overflow-hidden bg-bg">
+      <div className="relative min-h-dvh overflow-x-clip bg-bg">
         <SkipLink />
         <div className="absolute right-4 top-4 z-20">
           <ThemeToggle />
@@ -151,14 +151,14 @@ export default function AuthStudio() {
           className="relative mx-auto grid min-h-dvh w-full max-w-[1440px] lg:grid-cols-[56fr_44fr]"
         >
           {/* Stage: ambient backdrop (or static poster) sits behind the seal and headline. */}
-          <section className="relative flex flex-col justify-end overflow-hidden px-4 pb-8 pt-20 sm:px-8 lg:justify-center lg:px-16 lg:py-16">
+          <section className="relative flex min-w-0 flex-col justify-end overflow-hidden px-4 pb-8 pt-20 sm:px-8 lg:justify-center lg:px-16 lg:py-16">
             <AuthBackdrop />
-            <div className="relative max-w-[34rem]">
+            <div className="relative w-full min-w-0 max-w-[34rem]">
               <LiquidSeal
                 stage={stage}
                 className="mb-6 h-[96px] w-[96px] sm:mb-8 sm:h-[200px] sm:w-[200px] lg:h-[232px] lg:w-[232px]"
               />
-              <p className="font-display text-[34px] leading-[1.05] font-medium text-ink sm:text-[44px] sm:tracking-[-0.02em] lg:text-[56px]">
+              <p className="font-display text-[32px] leading-[1.08] font-medium text-ink sm:text-[44px] sm:tracking-[-0.02em] lg:text-[56px]">
                 Your mess, in one open khata.
               </p>
               <p className="mt-4 hidden max-w-[34rem] text-[15px] leading-[22px] text-ink-2 sm:block">
@@ -170,9 +170,9 @@ export default function AuthStudio() {
           </section>
 
           {/* Auth card: --surface, radius 20, padding 32, max-width 420, vertically centered. */}
-          <section className="flex items-start justify-center px-4 pb-16 sm:px-8 lg:items-center lg:px-10 lg:py-16">
-            <div className="w-full max-w-[420px] rounded-panel border border-line bg-surface p-6 shadow-card sm:p-8">
-              <div ref={cardRef} className="flex flex-col">
+          <section className="flex min-w-0 items-start justify-center px-4 pb-16 sm:px-8 lg:items-center lg:px-10 lg:py-16">
+            <div className="w-full min-w-0 max-w-[420px] rounded-panel border border-line bg-surface p-5 shadow-card sm:p-8">
+              <div ref={cardRef} className="flex min-w-0 flex-col">
                 <h1
                   ref={headingRef}
                   tabIndex={-1}
@@ -180,7 +180,7 @@ export default function AuthStudio() {
                 >
                   {TITLES[stage]}
                 </h1>
-                {sub ? <p className="mt-2 text-[15px] text-ink-2">{sub}</p> : null}
+                {sub ? <p className="mt-2 break-words text-[15px] text-ink-2">{sub}</p> : null}
                 {notice ? (
                   <div className="mt-4">
                     <Notice>{notice}</Notice>

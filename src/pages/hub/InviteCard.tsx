@@ -230,9 +230,9 @@ export function InviteCard() {
                   key={user.userId}
                   className="flex items-center justify-between gap-3 border-b border-line py-2 last:border-b-0"
                 >
-                  <div className="flex min-w-0 items-center gap-2">
+                  <div className="flex min-w-0 flex-1 items-center gap-2">
                     <InitialsAvatar name={user.fullName} />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <p className="truncate text-sm leading-5 font-medium text-ink">
                         {user.fullName}
                       </p>

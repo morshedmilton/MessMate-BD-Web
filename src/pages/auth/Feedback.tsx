@@ -9,7 +9,7 @@ export function FormAlert({ children }: { children: ReactNode }) {
       className="flex items-start gap-2 rounded-control border border-line bg-surface-raised p-3 text-sm text-negative"
     >
       <AlertCircle size={16} strokeWidth={1.5} aria-hidden="true" className="mt-0.5 shrink-0" />
-      <span>{children}</span>
+      <span className="min-w-0 break-words">{children}</span>
     </div>
   );
 }
@@ -17,7 +17,7 @@ export function FormAlert({ children }: { children: ReactNode }) {
 /** Quiet informational notice (verified email, reset code sent, session ended). */
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <p role="status" className="rounded-control border border-line bg-surface-raised p-3 text-sm text-ink-2">
+    <p role="status" className="rounded-control border border-line bg-surface-raised p-3 text-sm break-words text-ink-2">
       {children}
     </p>
   );

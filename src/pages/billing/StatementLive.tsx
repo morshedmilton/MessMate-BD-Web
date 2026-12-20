@@ -22,7 +22,9 @@ function HeroStat({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
       <dt className="text-sm text-ink-2">{label}</dt>
-      <dd className="font-mono text-2xl leading-[1.05] font-medium tabular-nums text-ink">{value}</dd>
+      <dd className="font-mono text-xl leading-[1.1] font-medium break-words tabular-nums text-ink sm:text-2xl sm:leading-[1.05]">
+        {value}
+      </dd>
     </div>
   );
 }

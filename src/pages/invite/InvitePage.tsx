@@ -125,7 +125,7 @@ export default function InvitePage() {
             <>
               <h1
                 id="invite-title"
-                className="mt-1 font-display text-[28px] leading-[1.15] font-medium text-ink sm:text-4xl"
+                className="mt-1 font-display text-[28px] leading-[1.15] font-medium break-words text-ink sm:text-4xl"
               >
                 {preview.messName}
               </h1>
@@ -133,9 +133,9 @@ export default function InvitePage() {
                 <KhataRule variant="single" />
               </div>
               <div className="mt-4 flex flex-col gap-1">
-                <p className="text-[15px] leading-6 text-ink-2">{preview.messAddress}</p>
-                <p className="text-[15px] leading-6 text-ink-2">Invited by {preview.managerName}</p>
-                <p className="mt-2 text-sm leading-5 text-ink-2">{preview.message}</p>
+                <p className="text-[15px] leading-6 break-words text-ink-2">{preview.messAddress}</p>
+                <p className="text-[15px] leading-6 break-words text-ink-2">Invited by {preview.managerName}</p>
+                <p className="mt-2 text-sm leading-5 break-words text-ink-2">{preview.message}</p>
               </div>
 
               {!preview.isValid ? (

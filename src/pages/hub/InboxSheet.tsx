@@ -109,15 +109,15 @@ export function InboxSheet() {
                     leaving ? "opacity-0" : "opacity-100"
                   }`}
                 >
-                  <div className="min-w-0">
-                    <p className="text-[15px] leading-5 font-medium text-ink">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[15px] leading-5 font-medium break-words text-ink">
                       {invitation.messName}
                     </p>
-                    <p className="mt-1 font-mono text-xs leading-4 text-ink-muted">
+                    <p className="mt-1 font-mono text-xs leading-4 break-words text-ink-muted">
                       @{invitation.invitedByUsername} invited you · {formatDate(invitation.createdAt)}
                     </p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
                       disabled={isAccepting || isDeclining}

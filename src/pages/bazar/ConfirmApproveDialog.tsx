@@ -20,11 +20,11 @@ export function ConfirmApproveDialog({ row, pending, error, onCancel, onConfirm 
   const amount = formatTaka(row.amount);
   return (
     <Dialog title={`Approve ${amount} from ${row.buyerName}'s pocket?`} onClose={onCancel}>
-      <p className="text-sm text-ink-2">
+      <p className="text-sm break-words text-ink-2">
         The bazar total goes up by {amount}, and {amount} is added to {row.buyerName}&apos;s deposit
         automatically.
       </p>
-      <p className="mt-2 font-mono text-xs text-ink-muted">{row.itemsDescription}</p>
+      <p className="mt-2 font-mono text-xs break-words text-ink-muted">{row.itemsDescription}</p>
 
       {error ? (
         <p role="alert" className="mt-4 flex items-start gap-2 text-sm text-negative">

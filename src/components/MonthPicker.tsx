@@ -12,7 +12,7 @@ export function MonthPicker() {
   const isCurrent = month === current;
 
   return (
-    <div role="group" aria-label="Month" className="flex items-center gap-2">
+    <div role="group" aria-label="Month" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
       <button
         type="button"
         className="btn btn-ghost btn-sm w-9 px-0"
@@ -22,7 +22,7 @@ export function MonthPicker() {
         <ChevronLeft size={16} strokeWidth={1.5} aria-hidden="true" />
       </button>
       <span
-        className="min-w-32 text-center font-mono text-sm font-medium text-ink tabular-nums"
+        className="min-w-28 text-center font-mono text-sm font-medium text-ink tabular-nums sm:min-w-32"
         aria-live="polite"
       >
         {formatMonthLabel(month)}
