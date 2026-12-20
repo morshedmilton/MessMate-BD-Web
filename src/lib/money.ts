@@ -25,6 +25,24 @@ export function balanceWord(amount: number): "gets back" | "pays" | "settled" {
   return "settled";
 }
 
+export type BalanceStatusKind = "pays" | "receives" | "settled";
+
+/** Rounded poisha check so -0.004 does not read as owing money. */
+export function balanceStatusKind(amount: number): BalanceStatusKind {
+  const cents = Math.round(amount * 100);
+  if (cents < 0) return "pays";
+  if (cents > 0) return "receives";
+  return "settled";
+}
+
+/** Clear status badge text without confusing '-৳... pays' phrasing. */
+export function balanceStatusLabel(amount: number): string {
+  const kind = balanceStatusKind(amount);
+  if (kind === "pays") return `Pays ${formatTaka(Math.abs(amount))}`;
+  if (kind === "receives") return `Receives ${formatTaka(Math.abs(amount))}`;
+  return "Settled";
+}
+
 export const MAX_TAKA = 10_000_000;
 
 /**
