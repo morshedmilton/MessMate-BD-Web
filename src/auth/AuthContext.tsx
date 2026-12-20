@@ -17,6 +17,49 @@ import { clearToken, getToken, setToken } from "./token";
 // The JWT itself lives in auth/token.ts; this is the display copy, cached in localStorage['mm_user'].
 
 const USER_KEY = "mm_user";
+const MESS_CACHE_PREFIX = "mm_mess_cache_";
+
+export interface CachedMessInfo {
+  messName: string;
+  managerName: string;
+}
+
+export function readCachedMess(userId: number): CachedMessInfo | null {
+  try {
+    const raw = localStorage.getItem(`${MESS_CACHE_PREFIX}${userId}`);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (
+      parsed &&
+      typeof parsed === "object" &&
+      "messName" in parsed &&
+      "managerName" in parsed &&
+      typeof (parsed as CachedMessInfo).messName === "string" &&
+      typeof (parsed as CachedMessInfo).managerName === "string"
+    ) {
+      return parsed as CachedMessInfo;
+    }
+  } catch {
+    // Storage blocked or corrupt: ignore cache.
+  }
+  return null;
+}
+
+export function writeCachedMess(userId: number, info: CachedMessInfo): void {
+  try {
+    localStorage.setItem(`${MESS_CACHE_PREFIX}${userId}`, JSON.stringify(info));
+  } catch {
+    // Storage blocked: ignore.
+  }
+}
+
+export function clearCachedMess(userId: number): void {
+  try {
+    localStorage.removeItem(`${MESS_CACHE_PREFIX}${userId}`);
+  } catch {
+    // Storage blocked: ignore.
+  }
+}
 
 export type Role = "MessManager" | "Boarder";
 
@@ -44,6 +87,8 @@ interface AuthContextValue {
     messId: number | null;
     messName: string | null;
   }) => void;
+  /** Call when /api/mess/my answers 404 (user was removed from mess). Preserves mess cache for the removed banner. */
+  clearMessMembership: () => void;
   logout: () => void;
 }
 
@@ -122,12 +167,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const role = roleFromToken(session.token);
     setUser((prev) => {
       if (!prev) return prev;
+      if (session.messId != null) {
+        clearCachedMess(prev.userId);
+      }
       const next: AuthUser = {
         ...prev,
         ...(role ? { role } : {}),
         expiresAt: session.expiresAt,
         messId: session.messId,
         messName: session.messName,
+      };
+      writeStoredUser(next);
+      return next;
+    });
+  }, []);
+
+  const clearMessMembership = useCallback(() => {
+    setUser((prev) => {
+      if (!prev || prev.messId === null) return prev;
+      const next: AuthUser = {
+        ...prev,
+        messId: null,
+        messName: null,
       };
       writeStoredUser(next);
       return next;
@@ -163,9 +224,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isManager: user?.role === "MessManager",
       loginUser,
       applySession,
+      clearMessMembership,
       logout,
     }),
-    [user, loginUser, applySession, logout],
+    [user, loginUser, applySession, clearMessMembership, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

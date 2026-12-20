@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
-import { getErrorMessage } from "../../api/client";
+import { getErrorMessage, isNotFound } from "../../api/client";
 import { useCreateMess, useMess, useRemoveMember, useUpdateMess } from "../../api/mess";
 import type { Mess, MessMember } from "../../api/types";
-import { useAuth } from "../../auth/AuthContext";
+import { readCachedMess, useAuth } from "../../auth/AuthContext";
 import { Button } from "../../components/Button";
+import { EmptyState } from "../../components/EmptyState";
 import { Field } from "../../components/Field";
 import { PageHeader } from "../../components/PageHeader";
 import { Sheet } from "../../components/Sheet";
@@ -89,35 +90,53 @@ function StartMessForm() {
       <InlineAlert>{formError}</InlineAlert>
       <div className="flex justify-end">
         <Button type="submit" disabled={createMess.isPending} aria-busy={createMess.isPending || undefined}>
-          {createMess.isPending ? "Creating mess…" : "Create mess"}
+          {createMess.isPending ? "Creating mess…" : "Create a Mess"}
         </Button>
       </div>
     </form>
   );
 }
 
-/** State A: the user has no mess yet (messId == null). */
+/** State A: the user has no mess yet (messId == null) or was removed from their previous mess. */
 function NoMessView() {
-  const { isManager } = useAuth();
+  const { user, isManager } = useAuth();
+  const cachedMess = user ? readCachedMess(user.userId) : null;
+
   return (
     <div>
+      <PageHeader title={cachedMess ? "Mess hub" : "Welcome to MessMate"} />
+
+      {cachedMess ? (
+        <div className="mb-6 max-w-[640px]">
+          <Sheet className="border-l-4 border-l-accent bg-accent-soft">
+            <h2 className="font-display text-lg leading-6 font-medium text-ink">
+              Removed from {cachedMess.messName}
+            </h2>
+            <p className="mt-2 text-sm leading-5 text-ink-2">
+              You have been removed from {cachedMess.messName}. Contact {cachedMess.managerName} to
+              rejoin, or accept a new invitation / create a new mess.
+            </p>
+          </Sheet>
+        </div>
+      ) : null}
+
       {isManager ? (
-        <>
-          <PageHeader title="Start your mess" />
-          <div className="max-w-[640px]">
-            <Sheet>
-              <StartMessForm />
-            </Sheet>
-          </div>
-        </>
-      ) : (
-        <>
-          <PageHeader title="No mess yet" />
-          <p className="max-w-[640px] text-[15px] leading-6 text-ink-2">
-            Ask your mess manager to invite you by username, or open an invite link.
-          </p>
-        </>
-      )}
+        <div className="max-w-[640px]">
+          <Sheet title="Create a Mess">
+            <StartMessForm />
+          </Sheet>
+        </div>
+      ) : !cachedMess ? (
+        <div className="max-w-[640px]">
+          <Sheet>
+            <EmptyState
+              title="Welcome — no mess yet"
+              body="Ask your mess manager to invite you by username or send an invite link. Any incoming invitations appear below."
+            />
+          </Sheet>
+        </div>
+      ) : null}
+
       <div className="mt-8 max-w-[640px]">
         <InboxSheet />
       </div>
@@ -222,6 +241,10 @@ function MessHome() {
         </div>
       </div>
     );
+  }
+
+  if (messQuery.isError && isNotFound(messQuery.error)) {
+    return <NoMessView />;
   }
 
   if (messQuery.isError || !mess) {

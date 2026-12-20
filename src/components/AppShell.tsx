@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMyInvitations } from "../api/invitations";
+import { useMess } from "../api/mess";
 import { useAuth } from "../auth/AuthContext";
 import { Logo } from "./Logo";
 import { NotificationsPanel } from "./NotificationsPanel";
@@ -157,11 +158,13 @@ function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onCl
  */
 export function AppShell() {
   const location = useLocation();
+  const { user } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const bellButtonRef = useRef<HTMLButtonElement>(null);
+  useMess(user?.messId != null);
   const { data: invitations } = useMyInvitations();
 
   // Defensive: a misrouted /api response (e.g. an SPA fallback page) is not a list of invitations.

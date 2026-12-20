@@ -8,7 +8,7 @@ import { EmptyState } from "../../components/EmptyState";
 import { Sheet } from "../../components/Sheet";
 import { usePrefersReducedMotion } from "../../hooks/usePrefersReducedMotion";
 import { formatDate } from "../../lib/dates";
-import { ErrorPanel, InlineAlert, SkeletonRows, useRevealRows } from "../mess/shared";
+import { InlineAlert, SkeletonRows, useRevealRows } from "../mess/shared";
 
 /**
  * Invitations inbox (contract §6.2, `#invitations`). Always rendered on /hub so the top-bar inbox
@@ -73,10 +73,7 @@ export function InboxSheet() {
         {query.isPending ? (
           <SkeletonRows rows={2} label="Loading invitations" />
         ) : query.isError ? (
-          <ErrorPanel
-            message={getErrorMessage(query.error)}
-            onRetry={() => void query.refetch()}
-          />
+          <InlineAlert>{getErrorMessage(query.error)}</InlineAlert>
         ) : invitations.length === 0 ? (
           <EmptyState
             title="No pending invitations"
