@@ -182,7 +182,7 @@ export function useStatements(month: string) {
 }
 
 // --- 7. GET /api/statements/my?month=YYYY-MM (Member, 200 DTO or 404 -> null) --
-export function useMyStatement(month: string) {
+export function useMyStatement(month: string, enabled = true) {
   return useQuery({
     queryKey: ["statements", "my", month],
     queryFn: async (): Promise<MonthlyStatementDto | null> => {
@@ -195,6 +195,6 @@ export function useMyStatement(month: string) {
         throw error;
       }
     },
-    enabled: ENABLE_M4_BILLING_API,
+    enabled: ENABLE_M4_BILLING_API && enabled,
   });
 }

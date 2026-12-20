@@ -35,12 +35,12 @@ export function StatementLive() {
   const { month } = useMonthParam();
   const { user, isManager } = useAuth();
   const statementsQuery = useStatements(month);
-  const myStatementQuery = useMyStatement(month);
+  const statements = statementsQuery.data ?? [];
+  const myStatementQuery = useMyStatement(month, statementsQuery.isSuccess && statements.length > 0);
   const messQuery = useMess();
   const generate = useGenerateStatement();
 
   const monthLabel = formatMonthLabel(month);
-  const statements = statementsQuery.data ?? [];
   const myStatement = myStatementQuery.data ?? null;
 
   const nameOf = (userId: number, memberName?: string) => {
