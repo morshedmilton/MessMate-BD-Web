@@ -3,6 +3,7 @@ import { AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useApproveBazar, useBazar, useRejectBazar } from "../../api/bazar";
 import { getErrorMessage } from "../../api/client";
+import { useMess } from "../../api/mess";
 import type { Bazar } from "../../api/types";
 import { useAuth } from "../../auth/AuthContext";
 import { Button } from "../../components/Button";
@@ -11,6 +12,7 @@ import { MonthPicker } from "../../components/MonthPicker";
 import { PageHeader } from "../../components/PageHeader";
 import { PageTabs } from "../../components/PageTabs";
 import { Sheet } from "../../components/Sheet";
+import { Stamp } from "../../components/Stamp";
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { useMonthParam } from "../../hooks/useMonthParam";
 import { formatDate, formatMonthLabel } from "../../lib/dates";
@@ -55,7 +57,8 @@ export default function BazarPage() {
   useDocumentTitle("Bazar");
   const { month } = useMonthParam();
   const monthLabel = formatMonthLabel(month);
-  const { isManager } = useAuth();
+  const { user, isManager } = useAuth();
+  const messQuery = useMess();
   const bazarQuery = useBazar(month);
   const approve = useApproveBazar();
   const reject = useRejectBazar();
@@ -207,7 +210,13 @@ export default function BazarPage() {
               <tbody ref={tableRef}>
                 {rows.map((row) => {
                   const pending = row.status === "Pending";
+                  const approved = row.status === "Approved";
                   const rejected = row.status === "Rejected";
+                  const isOwnManagerEntry =
+                    isManager &&
+                    ((user?.userId != null && row.buyerUserId === user.userId) ||
+                      (messQuery.data?.managerId != null && row.buyerUserId === messQuery.data.managerId));
+                  const canModerate = isManager && pending && !isOwnManagerEntry;
                   const personal = row.paidFrom === "PersonalPocket";
                   const autoCredited = isAutoCredited(row);
                   const busy = busyId === row.id;
@@ -215,7 +224,7 @@ export default function BazarPage() {
                     <tr key={row.id} data-reveal className={rejected ? "text-ink-muted" : undefined}>
                       <td
                         data-label="Date"
-                        style={pending ? { boxShadow: "inset 2px 0 0 var(--warning)" } : undefined}
+                        style={canModerate ? { boxShadow: "inset 2px 0 0 var(--warning)" } : undefined}
                         className="font-mono text-xs whitespace-nowrap text-ink-muted"
                       >
                         {formatDate(row.expenseDate)}
@@ -249,7 +258,7 @@ export default function BazarPage() {
                       </td>
                       {isManager ? (
                         <td data-label="Actions" className="text-right">
-                          {pending ? (
+                          {canModerate ? (
                             <span className="inline-flex items-center gap-2">
                               <Button
                                 size="sm"
@@ -270,6 +279,8 @@ export default function BazarPage() {
                                 Reject
                               </Button>
                             </span>
+                          ) : approved || (isOwnManagerEntry && !rejected) ? (
+                            <Stamp status="Approved" />
                           ) : (
                             <span aria-hidden="true" className="text-ink-muted">
                               —
