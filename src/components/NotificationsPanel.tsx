@@ -80,7 +80,7 @@ export function NotificationsPanel({ id, triggerRef, onClose }: NotificationsPan
     setActionError(null);
     setLeavingIds((ids) => [...ids, invitation.id]);
     reject.mutate(invitation.id, {
-      onSuccess: () => toast("Invitation rejected."),
+      onSuccess: () => toast("Invitation declined."),
       onError: (error) => {
         setLeavingIds((ids) => ids.filter((itemId) => itemId !== invitation.id));
         setActionError(getErrorMessage(error));
@@ -152,10 +152,10 @@ export function NotificationsPanel({ id, triggerRef, onClose }: NotificationsPan
                     variant="ghost"
                     disabled={busy}
                     aria-busy={isRejecting || undefined}
-                    aria-label={isRejecting ? undefined : `Reject invitation to ${invitation.messName}`}
+                    aria-label={isRejecting ? undefined : `Decline invitation to ${invitation.messName}`}
                     onClick={() => onReject(invitation)}
                   >
-                    {isRejecting ? "Rejecting…" : "Reject"}
+                    {isRejecting ? "Declining…" : "Decline"}
                   </Button>
                 </div>
               </li>

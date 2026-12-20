@@ -39,32 +39,48 @@ export function InboxSheet() {
         toast(`You joined ${joined}`);
         setAnnouncement(`Invitation accepted. You joined ${joined}.`);
       },
-      onError: (error) => setActionError(getErrorMessage(error)),
+      onError: (error) => {
+        const message = getErrorMessage(error);
+        setActionError(message);
+        toast.error(message);
+      },
     });
   }
 
-  function onReject(invitation: Invitation) {
+  function onDecline(invitation: Invitation) {
     setActionError(null);
     // The row fades out over 120ms; after the refetch it is simply gone (no height animation).
     setLeavingId(invitation.id);
     reject.mutate(invitation.id, {
       onSuccess: () => {
-        setAnnouncement(`Invitation from ${invitation.messName} rejected.`);
-        toast("Invitation rejected.");
+        setAnnouncement(`Invitation from ${invitation.messName} declined.`);
+        toast("Invitation declined.");
       },
       onError: (error) => {
         setLeavingId(null);
-        setActionError(getErrorMessage(error));
+        const message = getErrorMessage(error);
+        setActionError(message);
+        toast.error(message);
       },
     });
   }
 
   const acceptingId = accept.isPending ? accept.variables : undefined;
-  const rejectingId = reject.isPending ? reject.variables : undefined;
+  const decliningId = reject.isPending ? reject.variables : undefined;
 
   return (
-    <section id="invitations" aria-label="Invitations" className="scroll-mt-20">
-      <Sheet title="Invitations">
+    <section id="invitations" aria-label="Pending Invitations" className="scroll-mt-20">
+      <Sheet
+        title="Pending Invitations"
+        actions={
+          invitations.length > 0 ? (
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-keycap border border-line bg-surface-raised px-2 font-mono text-xs font-medium text-accent">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+              {invitations.length} pending
+            </span>
+          ) : undefined
+        }
+      >
         <p aria-live="polite" className="sr-only">
           {announcement}
         </p>
@@ -83,7 +99,7 @@ export function InboxSheet() {
           <ul ref={listRef} className={`flex flex-col ${actionError ? "mt-3" : ""}`}>
             {invitations.map((invitation) => {
               const isAccepting = acceptingId === invitation.id;
-              const isRejecting = rejectingId === invitation.id;
+              const isDeclining = decliningId === invitation.id;
               const leaving = leavingId === invitation.id;
               return (
                 <li
@@ -104,7 +120,7 @@ export function InboxSheet() {
                   <div className="flex items-center gap-2">
                     <Button
                       size="sm"
-                      disabled={isAccepting || isRejecting}
+                      disabled={isAccepting || isDeclining}
                       aria-busy={isAccepting || undefined}
                       aria-label={isAccepting ? undefined : `Accept invitation to ${invitation.messName}`}
                       onClick={() => onAccept(invitation)}
@@ -114,12 +130,12 @@ export function InboxSheet() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      disabled={isAccepting || isRejecting}
-                      aria-busy={isRejecting || undefined}
-                      aria-label={isRejecting ? undefined : `Reject invitation to ${invitation.messName}`}
-                      onClick={() => onReject(invitation)}
+                      disabled={isAccepting || isDeclining}
+                      aria-busy={isDeclining || undefined}
+                      aria-label={isDeclining ? undefined : `Decline invitation to ${invitation.messName}`}
+                      onClick={() => onDecline(invitation)}
                     >
-                      {isRejecting ? "Rejecting…" : "Reject"}
+                      {isDeclining ? "Declining…" : "Decline"}
                     </Button>
                   </div>
                 </li>
