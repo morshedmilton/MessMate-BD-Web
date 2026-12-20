@@ -44,6 +44,7 @@ export function useMyInvitations() {
     queryFn: async () => (await api.get<Invitation[]>("/api/invitations/my-notifications")).data,
     // Shell chrome (the top-bar inbox count): a failed fetch stays quiet and is not multiplied.
     retry: false,
+    refetchInterval: 15_000,
   });
 }
 
@@ -75,6 +76,12 @@ export function useAcceptInvitation() {
       }
       void queryClient.invalidateQueries({ queryKey: ["mess"] });
       void queryClient.invalidateQueries({ queryKey: ["invitations", "notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["meals"] });
+      void queryClient.invalidateQueries({ queryKey: ["mealoff"] });
+      void queryClient.invalidateQueries({ queryKey: ["bazar"] });
+      void queryClient.invalidateQueries({ queryKey: ["deposits"] });
+      void queryClient.invalidateQueries({ queryKey: ["utilitybills"] });
+      void queryClient.invalidateQueries({ queryKey: ["statements"] });
     },
   });
 }
@@ -111,6 +118,12 @@ export function useAcceptInvitationByToken() {
       }
       void queryClient.invalidateQueries({ queryKey: ["mess"] });
       void queryClient.invalidateQueries({ queryKey: ["invitations", "notifications"] });
+      void queryClient.invalidateQueries({ queryKey: ["meals"] });
+      void queryClient.invalidateQueries({ queryKey: ["mealoff"] });
+      void queryClient.invalidateQueries({ queryKey: ["bazar"] });
+      void queryClient.invalidateQueries({ queryKey: ["deposits"] });
+      void queryClient.invalidateQueries({ queryKey: ["utilitybills"] });
+      void queryClient.invalidateQueries({ queryKey: ["statements"] });
     },
   });
 }

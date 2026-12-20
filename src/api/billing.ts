@@ -117,6 +117,7 @@ export function useUtilityBills(month: string) {
       return Array.isArray(data) ? data.map(normalizeBill) : [];
     },
     enabled: ENABLE_M4_BILLING_API,
+    refetchInterval: 20_000,
   });
 }
 
@@ -178,6 +179,7 @@ export function useStatements(month: string) {
       return Array.isArray(data) ? data.map(normalizeStatement) : [];
     },
     enabled: ENABLE_M4_BILLING_API,
+    refetchInterval: 20_000,
   });
 }
 
@@ -196,5 +198,6 @@ export function useMyStatement(month: string, enabled = true) {
       }
     },
     enabled: ENABLE_M4_BILLING_API && enabled,
+    refetchInterval: 20_000,
   });
 }

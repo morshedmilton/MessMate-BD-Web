@@ -18,6 +18,7 @@ export function useBazar(month: string) {
   return useQuery({
     queryKey: ["bazar", month],
     queryFn: async () => (await api.get<Bazar[]>("/api/bazar", { params: { month } })).data,
+    refetchInterval: 20_000,
   });
 }
 
@@ -70,6 +71,7 @@ export function useDeposits(month: string) {
   return useQuery({
     queryKey: ["deposits", month],
     queryFn: async () => (await api.get<Deposit[]>("/api/deposits", { params: { month } })).data,
+    refetchInterval: 20_000,
   });
 }
 

@@ -20,6 +20,7 @@ export function useMeals(month: string) {
   return useQuery({
     queryKey: ["meals", month],
     queryFn: async () => (await api.get<Meal[]>("/api/meals", { params: { month } })).data,
+    refetchInterval: 20_000,
   });
 }
 
@@ -61,6 +62,7 @@ export function useMealOffRequests() {
   return useQuery({
     queryKey: ["mealoff"],
     queryFn: async () => (await api.get<MealOff[]>("/api/mealoff")).data,
+    refetchInterval: 20_000,
   });
 }
 
@@ -71,6 +73,7 @@ export function useCreateMealOff() {
       (await api.post<MealOff>("/api/mealoff", body)).data,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["mealoff"] });
+      void queryClient.invalidateQueries({ queryKey: ["invitations", "notifications"] });
     },
   });
 }
@@ -84,6 +87,8 @@ export function useReviewMealOff() {
       // Approved days change the meal sheet for every month that is loaded.
       void queryClient.invalidateQueries({ queryKey: ["mealoff"] });
       void queryClient.invalidateQueries({ queryKey: ["meals"] });
+      void queryClient.invalidateQueries({ queryKey: ["mess"] });
+      void queryClient.invalidateQueries({ queryKey: ["invitations", "notifications"] });
     },
   });
 }

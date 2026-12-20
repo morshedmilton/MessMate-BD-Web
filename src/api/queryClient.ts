@@ -1,7 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import axios from "axios";
 
-// React Query v5 defaults from contract §4: staleTime 30s, retry 1, no refetch on focus.
+// React Query v5 defaults: staleTime 30s, retry 1, refetch on window focus for live updates.
 // 4xx answers are final (bad input, no mess yet, not allowed), so only network/5xx errors retry once.
 function shouldRetry(failureCount: number, error: unknown): boolean {
   const status = axios.isAxiosError(error) ? error.response?.status : undefined;
@@ -14,7 +14,7 @@ export const queryClient = new QueryClient({
     queries: {
       staleTime: 30_000,
       retry: shouldRetry,
-      refetchOnWindowFocus: false,
+      refetchOnWindowFocus: true,
     },
     mutations: { retry: false },
   },

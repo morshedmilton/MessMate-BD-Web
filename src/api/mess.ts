@@ -14,6 +14,7 @@ export function useMess(enabled = true) {
     queryKey: ["mess"],
     queryFn: async () => (await api.get<Mess>("/api/mess/my")).data,
     enabled,
+    refetchInterval: 15_000,
   });
 }
 
@@ -34,6 +35,7 @@ export function useCreateMess() {
         });
       }
       void queryClient.invalidateQueries({ queryKey: ["mess"] });
+      void queryClient.invalidateQueries({ queryKey: ["invitations", "notifications"] });
     },
   });
 }
@@ -56,6 +58,9 @@ export function useRemoveMember() {
       (await api.delete<MessageResponse>(`/api/mess/${messId}/members/${userId}`)).data,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: ["mess"] });
+      void queryClient.invalidateQueries({ queryKey: ["meals"] });
+      void queryClient.invalidateQueries({ queryKey: ["mealoff"] });
+      void queryClient.invalidateQueries({ queryKey: ["statements"] });
     },
   });
 }
