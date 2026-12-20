@@ -20,7 +20,7 @@ export function CodeField({ id, label, value, onChange, error }: CodeFieldProps)
   const nextIndex = value.length < CELLS.length ? value.length : -1;
   return (
     <Field htmlFor={id} label={label} error={error}>
-      <div className="relative rounded-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent">
+      <div className="relative rounded-control outline-none focus:outline-none focus-visible:outline-none">
         <div aria-hidden="true" className="flex gap-2">
           {CELLS.map((index) => {
             const char = value[index] ?? "";
@@ -56,7 +56,7 @@ export function CodeField({ id, label, value, onChange, error }: CodeFieldProps)
           }}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedBy(id, undefined, error)}
-          className="absolute inset-0 h-full w-full cursor-text rounded-control bg-transparent text-transparent caret-transparent opacity-0 focus-visible:outline-none"
+          className="absolute inset-0 h-full w-full cursor-text rounded-control bg-transparent text-transparent caret-transparent opacity-0 outline-none focus:outline-none focus-visible:outline-none"
         />
       </div>
     </Field>
