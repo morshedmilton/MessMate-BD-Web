@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { animate } from "animejs";
 import { toast } from "sonner";
 import { getErrorMessage } from "../../api/client";
@@ -21,9 +21,9 @@ const STATUS_STYLES: Record<string, string> = {
 };
 
 /**
- * Motion signature 2 — Pending → Approved/Rejected stamp transition (contract §7.3):
- * opacity [0.5, 1], translateY [2, 0], scale [0.97, 1], 160ms out(3); the dot color transitions
- * via the status class. Reduced motion swaps instantly.
+ * Motion signature 2 — Pending -> Approved/Rejected stamp transition (contract §7.3):
+ * opacity [0.5, 1], translateY [2, 0], scale [0.97, 1], 160ms out(3); dot color transitions
+ * via status class. Reduced motion swaps instantly.
  */
 function AnimatedStamp({ status }: { status: string }) {
   const reduced = usePrefersReducedMotion();
@@ -62,30 +62,182 @@ function AnimatedStamp({ status }: { status: string }) {
   );
 }
 
-/** Meal-off view (contract §6.4): request form (1/3) + requests sheet (2/3). */
-export function MealOffView({ roster }: { roster: { userId: number; fullName: string }[] }) {
+function sortMealOffQueue(rows: MealOff[]): MealOff[] {
+  return [...rows].sort((a, b) => {
+    const aPending = a.status === "Pending" ? 0 : 1;
+    const bPending = b.status === "Pending" ? 0 : 1;
+    if (aPending !== bPending) return aPending - bPending;
+    return b.fromDate.localeCompare(a.fromDate) || b.id - a.id;
+  });
+}
+
+/**
+ * Dedicated Meal-Off Requests section listing pending & recent requests with
+ * Approve / Reject buttons for MessManager.
+ */
+export function MealOffQueue({ roster }: { roster: { userId: number; fullName: string }[] }) {
   const { isManager } = useAuth();
   const reduced = usePrefersReducedMotion();
 
   const query = useMealOffRequests();
-  const create = useCreateMealOff();
   const review = useReviewMealOff();
+  const [reviewError, setReviewError] = useState<{ id: number; message: string } | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const listRef = useRef<HTMLUListElement>(null);
+
+  const requests = useMemo(() => {
+    const raw = Array.isArray(query.data) ? query.data : [];
+    return sortMealOffQueue(raw);
+  }, [query.data]);
+
+  const pendingCount = useMemo(
+    () => requests.filter((request) => request.status === "Pending").length,
+    [requests],
+  );
+
+  useRevealRows(listRef, query.isSuccess ? "mealoff" : null, reduced);
+
+  function onReview(request: MealOff, status: "Approved" | "Rejected") {
+    setReviewError(null);
+    review.mutate(
+      { id: request.id, body: { status } },
+      {
+        onSuccess: (updated) => {
+          const outcome = (updated.status || status).toLowerCase();
+          setAnnouncement(`Meal-off request ${outcome} for ${request.userName}.`);
+          toast(`Meal-off request ${outcome}.`);
+        },
+        onError: (error) => setReviewError({ id: request.id, message: getErrorMessage(error) }),
+      },
+    );
+  }
+
+  const reviewingId = review.isPending ? review.variables?.id : undefined;
+  const reviewingStatus = review.isPending ? review.variables?.body.status : undefined;
+
+  return (
+    <section id="mealoff-requests" aria-label="Meal-Off Requests" className="scroll-mt-20">
+      <Sheet
+        title="Meal-Off Requests"
+        actions={
+          pendingCount > 0 ? (
+            <span className="inline-flex h-6 items-center gap-1.5 rounded-keycap border border-line bg-surface-raised px-2 font-mono text-xs font-medium text-warning">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-current" />
+              {pendingCount} pending
+            </span>
+          ) : undefined
+        }
+      >
+        <p aria-live="polite" className="sr-only">
+          {announcement}
+        </p>
+
+        {query.isPending ? (
+          <SkeletonRows rows={4} label="Loading meal-off requests" />
+        ) : query.isError ? (
+          <ErrorPanel
+            message={getErrorMessage(query.error)}
+            onRetry={() => void query.refetch()}
+          />
+        ) : requests.length === 0 ? (
+          <EmptyState
+            title="No meal-off requests"
+            body={
+              isManager
+                ? "When boarders submit meal-off requests, they will show up here for approval."
+                : "Going home? Send the dates and the manager will review them."
+            }
+          />
+        ) : (
+          <ul ref={listRef} className="flex flex-col">
+            {requests.map((request) => {
+              const reviewing = reviewingId === request.id;
+              const days = daysBetweenInclusive(request.fromDate, request.toDate);
+              const reviewed = reviewerText(
+                request.reviewedByUserId,
+                request.reviewedAt,
+                roster,
+                formatDateTime,
+              );
+              return (
+                <li
+                  key={request.id}
+                  data-reveal-row
+                  className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[15px] leading-5 font-medium text-ink">
+                        {request.userName}
+                      </p>
+                      <p className="mt-1 font-mono text-xs leading-4 text-ink-muted">
+                        {formatDateRange(request.fromDate, request.toDate)} · {days}{" "}
+                        {days === 1 ? "day" : "days"}
+                      </p>
+                    </div>
+                    <AnimatedStamp status={request.status} />
+                  </div>
+
+                  {request.reason ? (
+                    <p className="text-sm leading-5 text-ink-2">{request.reason}</p>
+                  ) : null}
+
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <p className="font-mono text-xs leading-4 text-ink-muted">{reviewed ?? ""}</p>
+                    {isManager && request.status === "Pending" ? (
+                      <div className="flex items-center gap-2">
+                        <Button
+                          size="sm"
+                          disabled={reviewing}
+                          aria-busy={reviewing && reviewingStatus === "Approved" ? true : undefined}
+                          aria-label={
+                            reviewing
+                              ? undefined
+                              : `Approve meal-off request from ${request.userName}, ${formatDateRange(request.fromDate, request.toDate)}`
+                          }
+                          onClick={() => onReview(request, "Approved")}
+                        >
+                          {reviewing && reviewingStatus === "Approved" ? "Approving…" : "Approve"}
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          disabled={reviewing}
+                          aria-busy={reviewing && reviewingStatus === "Rejected" ? true : undefined}
+                          aria-label={
+                            reviewing
+                              ? undefined
+                              : `Reject meal-off request from ${request.userName}, ${formatDateRange(request.fromDate, request.toDate)}`
+                          }
+                          onClick={() => onReview(request, "Rejected")}
+                        >
+                          {reviewing && reviewingStatus === "Rejected" ? "Rejecting…" : "Reject"}
+                        </Button>
+                      </div>
+                    ) : null}
+                  </div>
+
+                  {reviewError?.id === request.id ? <InlineAlert>{reviewError.message}</InlineAlert> : null}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Sheet>
+    </section>
+  );
+}
+
+/** Meal-off view (contract §6.4): request form (1/3) + requests sheet (2/3). */
+export function MealOffView({ roster }: { roster: { userId: number; fullName: string }[] }) {
+  const create = useCreateMealOff();
 
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [reason, setReason] = useState("");
   const [errors, setErrors] = useState<{ fromDate?: string; toDate?: string; reason?: string }>({});
   const [formError, setFormError] = useState<string | null>(null);
-
-  const [overrides, setOverrides] = useState<Record<number, MealOff>>({});
-  const [reviewError, setReviewError] = useState<{ id: number; message: string } | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const listRef = useRef<HTMLUListElement>(null);
-
-  const raw = Array.isArray(query.data) ? query.data : [];
-  const requests = raw.map((request) => overrides[request.id] ?? request);
-
-  useRevealRows(listRef, query.isSuccess ? "mealoff" : null, reduced);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -93,7 +245,7 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
     if (!fromDate) nextErrors.fromDate = "Pick a start date.";
     if (!toDate) nextErrors.toDate = "Pick an end date.";
     if (fromDate && toDate && toDate < fromDate) {
-      nextErrors.toDate = "To date must be the same as or after From date.";
+      nextErrors.toDate = "To date must be the same as or after from date.";
     }
     if (!reason.trim()) nextErrors.reason = "Add a short reason for the manager.";
     setErrors(nextErrors);
@@ -115,29 +267,13 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
     );
   }
 
-  function onReview(request: MealOff, status: "Approved" | "Rejected") {
-    setReviewError(null);
-    review.mutate(
-      { id: request.id, body: { status } },
-      {
-        onSuccess: (updated) => {
-          setOverrides((prev) => ({ ...prev, [request.id]: updated }));
-          const outcome = (updated.status || status).toLowerCase();
-          setAnnouncement(`Meal-off request ${outcome} for ${request.userName}.`);
-          toast(`Meal-off request ${outcome}.`);
-        },
-        onError: (error) => setReviewError({ id: request.id, message: getErrorMessage(error) }),
-      },
-    );
-  }
-
-  const reviewingId = review.isPending ? review.variables?.id : undefined;
-  const reviewingStatus = review.isPending ? review.variables?.body.status : undefined;
-
   return (
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="lg:col-span-1">
         <Sheet title="Request meal off">
+          <p aria-live="polite" className="sr-only">
+            {announcement}
+          </p>
           <form noValidate onSubmit={onSubmit} className="flex flex-col gap-4">
             <Field htmlFor="mealoff-from" label="From date" error={errors.fromDate}>
               <input
@@ -188,98 +324,7 @@ export function MealOffView({ roster }: { roster: { userId: number; fullName: st
       </div>
 
       <div className="lg:col-span-2">
-        <Sheet title="Meal-off requests">
-          <p aria-live="polite" className="sr-only">
-            {announcement}
-          </p>
-          {query.isPending ? (
-            <SkeletonRows rows={4} label="Loading meal-off requests" />
-          ) : query.isError ? (
-            <ErrorPanel
-              message={getErrorMessage(query.error)}
-              onRetry={() => void query.refetch()}
-            />
-          ) : requests.length === 0 ? (
-            <EmptyState
-              title="No meal-off requests"
-              body="Going home? Send the dates and the manager will review them."
-            />
-          ) : (
-            <ul ref={listRef} className="flex flex-col">
-              {requests.map((request) => {
-                const reviewing = reviewingId === request.id;
-                const days = daysBetweenInclusive(request.fromDate, request.toDate);
-                const reviewed = reviewerText(
-                  request.reviewedByUserId,
-                  request.reviewedAt,
-                  roster,
-                  formatDateTime,
-                );
-                return (
-                  <li
-                    key={request.id}
-                    data-reveal-row
-                    className="flex flex-col gap-2 border-b border-line py-3 last:border-b-0"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-[15px] leading-5 font-medium text-ink">
-                          {request.userName}
-                        </p>
-                        <p className="mt-1 font-mono text-xs leading-4 text-ink-muted">
-                          {formatDateRange(request.fromDate, request.toDate)} · {days}{" "}
-                          {days === 1 ? "day" : "days"}
-                        </p>
-                      </div>
-                      <AnimatedStamp status={request.status} />
-                    </div>
-
-                    {request.reason ? (
-                      <p className="text-sm leading-5 text-ink-2">{request.reason}</p>
-                    ) : null}
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <p className="font-mono text-xs leading-4 text-ink-muted">{reviewed ?? ""}</p>
-                      {isManager && request.status === "Pending" ? (
-                        <div className="flex items-center gap-2">
-                          <Button
-                            size="sm"
-                            disabled={reviewing}
-                            aria-busy={reviewing && reviewingStatus === "Approved" ? true : undefined}
-                            aria-label={
-                              reviewing
-                                ? undefined
-                                : `Approve meal-off request from ${request.userName}, ${formatDateRange(request.fromDate, request.toDate)}`
-                            }
-                            onClick={() => onReview(request, "Approved")}
-                          >
-                            {reviewing && reviewingStatus === "Approved" ? "Approving…" : "Approve"}
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            disabled={reviewing}
-                            aria-busy={reviewing && reviewingStatus === "Rejected" ? true : undefined}
-                            aria-label={
-                              reviewing
-                                ? undefined
-                                : `Reject meal-off request from ${request.userName}, ${formatDateRange(request.fromDate, request.toDate)}`
-                            }
-                            onClick={() => onReview(request, "Rejected")}
-                          >
-                            {reviewing && reviewingStatus === "Rejected" ? "Rejecting…" : "Reject"}
-                          </Button>
-                        </div>
-                      ) : null}
-                    </div>
-
-                    {reviewError?.id === request.id ? <InlineAlert>{reviewError.message}</InlineAlert> : null}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </Sheet>
+        <MealOffQueue roster={roster} />
       </div>
     </div>
   );

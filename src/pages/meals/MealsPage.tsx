@@ -1,5 +1,5 @@
-import { useRef, useState, type ReactNode } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Pencil } from "lucide-react";
 import { getErrorMessage } from "../../api/client";
 import { useMealOffRequests, useMeals } from "../../api/meals";
@@ -19,7 +19,7 @@ import { formatDate, formatDayRow, formatMonthLabel } from "../../lib/dates";
 import { formatMeals } from "../../lib/money";
 import { CountUp, ErrorPanel, SkeletonRows, useRevealRows } from "../mess/shared";
 import { MealFormDialog, type MealDialogState } from "./MealDialogs";
-import { MealOffView } from "./MealOffView";
+import { MealOffQueue, MealOffView } from "./MealOffView";
 import {
   breakdown,
   breakdownList,
@@ -117,6 +117,7 @@ function MealCell({
 /** /meals — Daily Meals & Meal-Off (M2, contract §6.4). Hooks live in src/api/meals.ts. */
 export default function MealsPage() {
   useDocumentTitle("Meals");
+  const location = useLocation();
   const { month } = useMonthParam();
   const [params] = useSearchParams();
   const view = params.get("view") === "off" ? "off" : "meals";
@@ -131,6 +132,7 @@ export default function MealsPage() {
   const roster = Array.isArray(messQuery.data?.members) ? messQuery.data.members : [];
   const meals: Meal[] = Array.isArray(mealsQuery.data) ? mealsQuery.data : [];
   const requests = Array.isArray(mealOffQuery.data) ? mealOffQuery.data : [];
+  const pendingMealOffCount = requests.filter((item) => item.status === "Pending").length;
 
   const members = gridMembers(roster, meals);
   const rows = buildMealRows(
@@ -149,6 +151,12 @@ export default function MealsPage() {
   const ready = mealsQuery.isSuccess;
   useRevealRows(tableRef, ready ? `meals-table:${month}` : null, reduced);
   useRevealRows(mobileRef, ready ? `meals-list:${month}` : null, reduced);
+
+  useEffect(() => {
+    if (location.hash === "#mealoff-requests") {
+      document.getElementById("mealoff-requests")?.scrollIntoView({ block: "start" });
+    }
+  }, [location.hash]);
 
   function tabSearch(target: "meals" | "off"): string {
     const copy = new URLSearchParams(params);
@@ -181,11 +189,16 @@ export default function MealsPage() {
               key={tab.key}
               to={{ pathname: "/meals", search: tabSearch(tab.key) }}
               aria-current={active ? "page" : undefined}
-              className={`border-b-2 pb-2 text-sm font-medium transition-colors duration-150 ease-soft ${
+              className={`inline-flex items-center gap-2 border-b-2 pb-2 text-sm font-medium transition-colors duration-150 ease-soft ${
                 active ? "border-accent text-ink" : "border-transparent text-ink-2 hover:text-ink"
               }`}
             >
               {tab.label}
+              {tab.key === "off" && isManager && pendingMealOffCount > 0 ? (
+                <span className="rounded-keycap border border-line bg-surface-raised px-1.5 py-0.5 font-mono text-xs leading-none text-warning">
+                  {pendingMealOffCount}
+                </span>
+              ) : null}
             </Link>
           );
         })}
@@ -381,6 +394,12 @@ export default function MealsPage() {
               </>
             )}
           </Sheet>
+
+          {isManager ? (
+            <div className="mt-8">
+              <MealOffQueue roster={roster} />
+            </div>
+          ) : null}
 
           {dialog ? (
             <MealFormDialog state={dialog} canDelete={isManager} onClose={() => setDialog(null)} />

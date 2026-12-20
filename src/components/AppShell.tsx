@@ -14,6 +14,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useMyInvitations } from "../api/invitations";
+import { useMealOffRequests } from "../api/meals";
 import { useMess } from "../api/mess";
 import { useAuth } from "../auth/AuthContext";
 import { Logo } from "./Logo";
@@ -158,19 +159,26 @@ function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onCl
  */
 export function AppShell() {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, isManager } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
   const drawerRef = useRef<HTMLDivElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const bellButtonRef = useRef<HTMLButtonElement>(null);
-  useMess(user?.messId != null);
+  const inMess = user?.messId != null;
+  useMess(inMess);
   const { data: invitations } = useMyInvitations();
+  const { data: mealOffRequests } = useMealOffRequests(isManager && inMess);
 
   // Defensive: a misrouted /api response (e.g. an SPA fallback page) is not a list of invitations.
-  const pendingCount = Array.isArray(invitations)
+  const pendingInviteCount = Array.isArray(invitations)
     ? invitations.filter((item) => item.status === "Pending").length
     : 0;
+  const pendingMealOffCount =
+    isManager && inMess && Array.isArray(mealOffRequests)
+      ? mealOffRequests.filter((item) => item.status === "Pending").length
+      : 0;
+  const pendingCount = pendingInviteCount + pendingMealOffCount;
   const contextLabel = PAGE_CONTEXT[location.pathname] ?? "";
 
   // Close the drawer and the invitations panel whenever the route changes.
@@ -257,14 +265,17 @@ export function AppShell() {
               ref={bellButtonRef}
               type="button"
               className="btn btn-ghost btn-sm px-2"
-              aria-label={pendingCount > 0 ? `Invitations, ${pendingCount} pending` : "Invitations"}
+              aria-label={pendingCount > 0 ? `Notifications, ${pendingCount} pending` : "Notifications"}
               aria-expanded={notificationsOpen}
               aria-controls={notificationsOpen ? "notifications-panel" : undefined}
               onClick={() => setNotificationsOpen((open) => !open)}
             >
               <Inbox size={18} strokeWidth={1.5} aria-hidden="true" />
               {pendingCount > 0 ? (
-                <span aria-hidden="true" className="font-mono text-xs text-ink-muted">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex h-5 min-w-5 items-center justify-center rounded-keycap bg-accent-soft px-1.5 font-mono text-xs font-medium text-accent"
+                >
                   {pendingCount}
                 </span>
               ) : null}
