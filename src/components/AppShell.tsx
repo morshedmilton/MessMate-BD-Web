@@ -1,9 +1,10 @@
-import { Suspense, useEffect, useRef, useState } from "react";
+import { Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   FileText,
   Home,
   Inbox,
+  Info,
   LogOut,
   Menu,
   ReceiptText,
@@ -47,6 +48,10 @@ const NAV_GROUPS: { label: string; items: NavItem[] }[] = [
       { to: "/statement", label: "Statement", Icon: FileText },
     ],
   },
+  {
+    label: "Project",
+    items: [{ to: "/about", label: "About", Icon: Info }],
+  },
 ];
 
 const PAGE_CONTEXT: Record<string, string> = {
@@ -56,6 +61,7 @@ const PAGE_CONTEXT: Record<string, string> = {
   "/deposits": "Deposits",
   "/bills": "Utility bills",
   "/statement": "Monthly statement",
+  "/about": "About",
 };
 
 function initials(fullName: string): string {
@@ -157,7 +163,7 @@ function SidebarContent({ onNavigate, onClose }: { onNavigate?: () => void; onCl
  * Authed app shell (contract §3.3): 256px sidebar on ≥1024px, 56px top bar, left drawer below 1024px.
  * The drawer traps focus, closes on Esc, and returns focus to the menu button.
  */
-export function AppShell() {
+export function AppShell({ children }: { children?: ReactNode }) {
   const location = useLocation();
   const { user, isManager } = useAuth();
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -297,7 +303,7 @@ export function AppShell() {
           className="mx-auto w-full min-w-0 max-w-[1440px] flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
         >
           <Suspense fallback={<PageFallback />}>
-            <Outlet />
+            {children ?? <Outlet />}
           </Suspense>
         </main>
       </div>

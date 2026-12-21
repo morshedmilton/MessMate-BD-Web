@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { Navigate, useLocation, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { animate } from "animejs";
 import { AuthBackdrop } from "../../components/AuthBackdrop";
 import { LiquidSeal, type SealStage } from "../../components/liquid/LiquidSeal";
@@ -192,6 +192,12 @@ export default function AuthStudio() {
                 {stage === "otp" ? <VerifyOtpForm email={email} next={next} /> : null}
                 {stage === "forgot" ? <ForgotForm /> : null}
                 {stage === "reset" ? <ResetForm email={email} next={next} /> : null}
+              </div>
+
+              <div className="mt-6 border-t border-line pt-4 text-center">
+                <Link to="/about" className="link text-sm text-ink-2">
+                  About &amp; Team
+                </Link>
               </div>
             </div>
           </section>

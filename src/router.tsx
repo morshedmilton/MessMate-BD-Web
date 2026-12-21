@@ -12,6 +12,7 @@ import {
 import { AuthProvider, useAuth } from "./auth/AuthContext";
 import { safeNextPath } from "./auth/next";
 import { AppShell } from "./components/AppShell";
+import { Logo } from "./components/Logo";
 import { NoMessRecords } from "./components/NoMessRecords";
 import { PageFallback } from "./components/PageFallback";
 import { SkipLink } from "./components/SkipLink";
@@ -26,6 +27,7 @@ const BazarPage = lazy(() => import("./pages/bazar/BazarPage"));
 const DepositsPage = lazy(() => import("./pages/bazar/DepositsPage"));
 const BillsPage = lazy(() => import("./pages/billing/BillsPage"));
 const StatementPage = lazy(() => import("./pages/billing/StatementPage"));
+const AboutPage = lazy(() => import("./pages/AboutPage"));
 const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 /** ThemeProvider lives in main.tsx above the router, so AuthProvider is the only provider here. */
@@ -139,6 +141,45 @@ function pageRoute(path: string, element: ReactNode) {
   };
 }
 
+function AboutRoute() {
+  const { isAuthenticated } = useAuth();
+
+  if (isAuthenticated) {
+    return (
+      <AppShell>
+        <Suspense fallback={<PageFallback />}>
+          <AboutPage />
+        </Suspense>
+      </AppShell>
+    );
+  }
+
+  return (
+    <div className="min-h-dvh bg-bg">
+      <SkipLink />
+      <header className="sticky top-0 z-30 border-b border-line bg-bg">
+        <div className="mx-auto flex h-14 w-full min-w-0 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <Logo to="/login" />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <Link to="/login" className="btn btn-primary btn-sm">
+              Log in
+            </Link>
+          </div>
+        </div>
+      </header>
+      <main
+        id="content"
+        className="mx-auto w-full min-w-0 max-w-[1440px] px-4 py-6 sm:px-6 lg:px-8 lg:py-8"
+      >
+        <Suspense fallback={<PageFallback />}>
+          <AboutPage />
+        </Suspense>
+      </main>
+    </div>
+  );
+}
+
 export const router = createBrowserRouter([
   {
     element: <RootLayout />,
@@ -161,6 +202,12 @@ export const router = createBrowserRouter([
             <InvitePage />
           </Suspense>
         ),
+      },
+
+      // Public About & Team page (renders inside AppShell when logged in, public shell when logged out).
+      {
+        path: "about",
+        element: <AboutRoute />,
       },
 
       // Authed app shell

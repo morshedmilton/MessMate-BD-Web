@@ -19,6 +19,16 @@ All four modules are live and connected to the ASP.NET Core backend API (`ENABLE
 - Bazar and Deposits (`/bazar`, `/deposits`): Mess-wide bazar log and per-member deposit records with manager approval. Approving a personal-pocket bazar entry credits the buyer's deposit automatically, and both pages include Recharts breakdowns loaded in a separate chunk.
 - Utility Bills (`/bills`): Track monthly fixed bills (Rent, Gas, Electricity, Maid, Wi-Fi, and Other) for the mess.
 - Monthly Statement (`/statement`): Generate and view month-end statements showing the meal rate, total meals, meal cost, utility share, deposits, and final balance for each member.
+- About and Team (`/about`): Public project overview, repository and API documentation links, tech stack summary, and the four-member contributor roster.
+
+## Contributors
+
+| Member | Student ID | Module | Role | GitHub |
+| --- | --- | --- | --- | --- |
+| Member 1 (Md. Morshed Milton) | 23-51579-2 | Foundation, Auth & Mess Module | 3-tier architecture setup, database & migrations, JWT authentication with real-time email OTP, custom guards, mess & dual invite management, PR reviews, Postman merging, Notion API docs, and frontend integration | https://github.com/morshedmilton |
+| Member 2 (Sadiya Mohon Auti) | 23-52092-2 | Meals & Meal Off Module | Daily meal entry tracking, meal-off request and manager approval workflow, DTOs/mapping, and module API testing | https://github.com/auti11 |
+| Member 3 (Istiar Hossain Munna) | 23-51596-2 | Bazar & Deposits Module | Shared grocery expense tracking, personal-pocket auto-deposit approval logic, member-wise deposit ledger, DTOs/mapping, and module API testing | https://github.com/MUNNA6633 |
+| Member 4 (Mohammad Ashraf Hossen) | 23-54672-3 | Utility Bills & Monthly Statement Engine | Fixed utility bill management, automated meal rate and final member balance calculation, DTOs/mapping, and module API testing | https://github.com/ANsiete |
 
 ## Tech stack
 
